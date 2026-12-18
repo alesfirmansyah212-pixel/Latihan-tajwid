@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Tajwid Al-Fatihah</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --border: #334155;
+      --mad: #38bdf8;
+      --ghunnah: #f59e0b;
+      --qalqalah: #a78bfa;
+      --idgham: #34d399;
+      --ikhfa: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .ayat-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .ayat-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .ayat-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+
+    .arabic-box {
+      direction: rtl;
+      text-align: right;
+      font-size: clamp(1.9rem, 7vw, 2.8rem);
+      line-height: 2.2;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+    }
+
+    .tajwid-mad { color: var(--mad); border-bottom: 2px solid var(--mad); }
+    .tajwid-ghunnah { color: var(--ghunnah); border-bottom: 2px solid var(--ghunnah); }
+    .tajwid-qalqalah { color: var(--qalqalah); border-bottom: 2px solid var(--qalqalah); }
+    .tajwid-idgham { color: var(--idgham); border-bottom: 2px solid var(--idgham); }
+    .tajwid-ikhfa { color: var(--ikhfa); border-bottom: 2px solid var(--ikhfa); }
+
+    .latin {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button.action {
+      flex: 1 1 140px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.action.primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+
+    button.action.recording {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    button.action.active-loop {
+      outline: 2px solid var(--mad);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .notes-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      padding: 10px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Latihan Tajwid Al-Fatihah</h1>
+    <p class="subtitle">Mode MVP: tandai titik tajwid, ulang ayat, dan rekam bacaanmu untuk evaluasi mandiri.</p>
+
+    <div class="card">
+      <div class="ayat-nav" id="ayatNav"></div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:var(--mad)"></i>Mad</span>
+        <span><i class="dot" style="background:var(--ghunnah)"></i>Ghunnah</span>
+        <span><i class="dot" style="background:var(--qalqalah)"></i>Qalqalah</span>
+        <span><i class="dot" style="background:var(--idgham)"></i>Idgham</span>
+        <span><i class="dot" style="background:var(--ikhfa)"></i>Ikhfa</span>
+      </div>
+
+      <div class="arabic-box" id="arabicBox"></div>
+      <p class="latin" id="latinBox"></p>
+
+      <div class="controls">
+        <button class="action primary" id="prevBtn">← Ayat Sebelumnya</button>
+        <button class="action primary" id="nextBtn">Ayat Berikutnya →</button>
+        <button class="action" id="loopBtn">Ulang Ayat: OFF</button>
+        <button class="action" id="toggleHighlightBtn">Sembunyikan Warna</button>
+      </div>
+
+      <div class="hint">
+        Audio rujukan: opsional—kamu bisa pasang URL MP3 per ayat di bagian <code>AYAT_DATA</code> dalam kode jika ingin memutar murottal langsung.
+      </div>
+      <audio id="refAudio" controls preload="none"></audio>
+    </div>
+
+    <div class="card">
+      <strong>Rekam Suara Mikrofon HP</strong>
+      <div class="controls" style="margin-top:10px;">
+        <button class="action primary" id="recordBtn">Mulai Rekam</button>
+        <button class="action" id="stopBtn" disabled>Stop</button>
+        <button class="action" id="clearRecBtn" disabled>Hapus Rekaman</button>
+      </div>
+      <div class="status" id="recStatus">Belum ada rekaman untuk ayat ini.</div>
+      <audio id="userAudio" controls></audio>
+    </div>
+
+    <div class="card">
+      <strong>Fokus Tajwid Ayat Ini</strong>
+      <ul class="notes-list" id="tajwidNotes"></ul>
+      <label for="selfNote" class="status" style="display:block;margin-top:10px;">Catatan evaluasi pribadimu (tersimpan otomatis di HP):</label>
+      <textarea id="selfNote" placeholder="Contoh: Mad thabi'i di akhir ayat masih kurang panjang..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    const AYAT_DATA = [
+      {
+        no: 1,
+        latin: "Bismillāhir-raḥmānir-raḥīm",
+        audioUrl: "",
+        arabicColored: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ <span class="tajwid-mad">۝١</span>',
+        arabicPlain: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝١',
+        notes: [
+          "Mad 'Aridh Lissukun pada kata الرَّحِيمِ (boleh 2, 4, atau 6 harakat, konsisten).",
+          "Jaga tipisnya huruf ra (رِ) karena berharakat kasrah."
+        ]
+      },
+      {
+        no: 2,
+        latin: "Al-ḥamdu lillāhi rabbil-'ālamīn",
+        audioUrl: "",
+        arabicColored: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِ<span class="tajwid-mad">ينَ</span> ۝٢',
+        arabicPlain: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝٢',
+        notes: [
+          "Lafaz Allah (لِلَّهِ) dibaca tarqiq (tipis) karena didahului kasrah.",
+          "Mad 'Aridh Lissukun pada الْعَالَمِينَ."
+        ]
+      },
+      {
+        no: 3,
+        latin: "Ar-raḥmānir-raḥīm",
+        audioUrl: "",
+        arabicColored: 'الرَّحْمَٰنِ الرَّحِيمِ ۝٣',
+        arabicPlain: 'الرَّحْمَٰنِ الرَّحِيمِ ۝٣',
+        notes: [
+          "Alif lam syamsiyah pada kedua kata (lebur ke huruf ra).",
+          "Perhatikan sukun/samar huruf ha (حْ) agar tidak tercampur kha."
+        ]
+      },
+      {
+        no: 4,
+        latin: "Māliki yaumid-dīn",
+        audioUrl: "",
+        arabicColored: '<span class="tajwid-mad">مَالِكِ</span> يَوْمِ الدِّينِ ۝٤',
+        arabicPlain: 'مَالِكِ يَوْمِ الدِّينِ ۝٤',
+        notes: [
+          "Mad Thabi'i pada مَا (2 harakat).",
+          "Tasydid pada دِّينِ ditekan jelas saat waqaf."
+        ]
+      },
+      {
+        no: 5,
+        latin: "Iyyāka na'budu wa iyyāka nasta'īn",
+        audioUrl: "",
+        arabicColored: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝٥',
+        arabicPlain: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝٥',
+        notes: [
+          "Tasydid pada يَّاكَ ditahan sejenak agar tidak berubah makna.",
+          "Pisahkan jelas antara 'ain (عْ) dan hamzah/ha."
+        ]
+      },
+      {
+        no: 6,
+        latin: "Ihdināṣ-ṣirāṭal-mustaqīm",
+        audioUrl: "",
+        arabicColored: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝٦',
+        arabicPlain: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝٦',
+        notes: [
+          "Huruf shad (ص) dan tha (ط) dibaca tebal (isti'la).",
+          "Jangan memantulkan huruf sin (سْ) pada الْمُسْتَقِيمَ."
+        ]
+      },
+      {
+        no: 7,
+        latin: "Ṣirāṭallażīna an'amta 'alaihim gairil-magḍūbi 'alaihim wa laḍ-ḍāllīn",
+        audioUrl: "",
+        arabicColored: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا <span class="tajwid-mad">الضَّالِّينَ</span> ۝٧',
+        arabicPlain: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝٧',
+        notes: [
+          "Izhar pada أَنْعَمْتَ (nun mati bertemu 'ain dibaca jelas tanpa dengung).",
+          "Mad Lazim Kalimi Mutsaqqal pada الضَّالِّينَ (6 harakat dengan tasydid)."
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let loopEnabled = false;
+    let showColors = true;
+
+    let mediaRecorder = null;
+    let chunks = [];
+    const recordingsByAyat = {};
+
+    const ayatNav = document.getElementById("ayatNav");
+    const arabicBox = document.getElementById("arabicBox");
+    const latinBox = document.getElementById("latinBox");
+    const tajwidNotes = document.getElementById("tajwidNotes");
+    const refAudio = document.getElementById("refAudio");
+    const userAudio = document.getElementById("userAudio");
+    const recStatus = document.getElementById("recStatus");
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const clearRecBtn = document.getElementById("clearRecBtn");
+    const loopBtn = document.getElementById("loopBtn");
+    const toggleHighlightBtn = document.getElementById("toggleHighlightBtn");
+    const selfNote = document.getElementById("selfNote");
+
+    function noteStorageKey(no) {
+      return `tajwid_alfatihah_note_${no}`;
+    }
+
+    function renderNav() {
+      ayatNav.innerHTML = "";
+      AYAT_DATA.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "ayat-btn" + (idx === currentIndex ? " active" : "");
+        btn.textContent = `Ayat ${item.no}`;
+        btn.onclick = () => {
+          currentIndex = idx;
+          renderAyat();
+        };
+        ayatNav.appendChild(btn);
+      });
+    }
+
+    function renderAyat() {
+      const item = AYAT_DATA[currentIndex];
+      renderNav();
+
+      arabicBox.innerHTML = showColors ? item.arabicColored : item.arabicPlain;
+      latinBox.textContent = item.latin;
+
+      tajwidNotes.innerHTML = item.notes
+        .map(n => `<li>${n}</li>`)
+        .join("");
+
+      selfNote.value = localStorage.getItem(noteStorageKey(item.no)) || "";
+
+      if (item.audioUrl) {
+        refAudio.src = item.audioUrl;
+        refAudio.loop = loopEnabled;
+      } else {
+        refAudio.removeAttribute("src");
+        refAudio.load();
+      }
+
+      const savedRec = recordingsByAyat[item.no];
+      if (savedRec) {
+        userAudio.src = savedRec.url;
+        clearRecBtn.disabled = false;
+        recStatus.textContent = `Rekaman tersimpan untuk Ayat ${item.no}.`;
+      } else {
+        userAudio.removeAttribute("src");
+        userAudio.load();
+        clearRecBtn.disabled = true;
+        recStatus.textContent = `Belum ada rekaman untuk Ayat ${item.no}.`;
+      }
+    }
+
+    document.getElementById("prevBtn").onclick = () => {
+      currentIndex = (currentIndex - 1 + AYAT_DATA.length) % AYAT_DATA.length;
+      renderAyat();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      currentIndex = (currentIndex + 1) % AYAT_DATA.length;
+      renderAyat();
+    };
+
+    loopBtn.onclick = () => {
+      loopEnabled = !loopEnabled;
+      loopBtn.textContent = `Ulang Ayat: ${loopEnabled ? "ON" : "OFF"}`;
+      loopBtn.classList.toggle("active-loop", loopEnabled);
+      refAudio.loop = loopEnabled;
+      userAudio.loop = loopEnabled;
+    };
+
+    toggleHighlightBtn.onclick = () => {
+      showColors = !showColors;
+      toggleHighlightBtn.textContent = showColors ? "Sembunyikan Warna" : "Tampilkan Warna";
+      renderAyat();
+    };
+
+    selfNote.addEventListener("input", () => {
+      const item = AYAT_DATA[currentIndex];
+      localStorage.setItem(noteStorageKey(item.no), selfNote.value);
+    });
+
+    recordBtn.onclick = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        recStatus.textContent = "Browser ini tidak mendukung perekaman mikrofon.";
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const url = URL.createObjectURL(blob);
+          const item = AYAT_DATA[currentIndex];
+
+          if (recordingsByAyat[item.no]?.url) {
+            URL.revokeObjectURL(recordingsByAyat[item.no].url);
+          }
+          recordingsByAyat[item.no] = { blob, url };
+
+          userAudio.src = url;
+          userAudio.loop = loopEnabled;
+          clearRecBtn.disabled = false;
+          recStatus.textContent = `Rekaman Ayat ${item.no} siap diputar ulang.`;
+          stream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        recordBtn.classList.add("recording");
+        stopBtn.disabled = false;
+        recStatus.textContent = "Sedang merekam... baca ayatnya dengan tenang.";
+      } catch (err) {
+        recStatus.textContent = `Gagal akses mikrofon: ${err.message || "izin ditolak atau butuh HTTPS/localhost"}`;
+      }
+    };
+
+    stopBtn.onclick = () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      recordBtn.disabled = false;
+      recordBtn.classList.remove("recording");
+      stopBtn.disabled = true;
+    };
+
+    clearRecBtn.onclick = () => {
+      const item = AYAT_DATA[currentIndex];
+      if (recordingsByAyat[item.no]?.url) {
+        URL.revokeObjectURL(recordingsByAyat[item.no].url);
+      }
+      delete recordingsByAyat[item.no];
+      userAudio.removeAttribute("src");
+      userAudio.load();
+      clearRecBtn.disabled = true;
+      recStatus.textContent = `Rekaman Ayat ${item.no} dihapus.`;
+    };
+
+    renderAyat();
+  </script>
+</body>
+</html>
